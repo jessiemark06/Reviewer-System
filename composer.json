@@ -1,0 +1,1 @@
+{"name":"local/pdf-exam-generator","description":"Session-based AI PDF exam generator","license":"proprietary","require":{"smalot/pdfparser":"^2.12"},"config":{"sort-packages":true}}
