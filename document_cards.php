@@ -1,0 +1,7 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/includes/session.php'; require_once __DIR__ . '/config/config.php'; require_once __DIR__ . '/includes/helpers.php'; require_once __DIR__ . '/includes/repository.php';
+$documentId=filter_input(INPUT_GET,'document_id',FILTER_VALIDATE_INT);if(!$documentId){redirect('library.php');}
+try{$document=getDocument($documentId);$cards=getFlashcardsForDocument($documentId);if(!$document||!$cards){setFlashMessage('error','No saved flashcards are available for this document yet.');redirect('library.php');}}catch(Throwable $e){setFlashMessage('error','Unable to open the flashcards.');redirect('library.php');}
+?>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flashcards</title><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/study.css"></head><body><main class="shell"><nav class="site-nav"><a href="index.php">Study Partner</a><span><a href="library.php">My Library</a><a href="history.php">History</a></span></nav><section class="hero"><span class="eyebrow">Study set</span><h1>Flashcards</h1><p><?=sanitize($document['title'])?> · <?=count($cards)?> cards</p></section><section class="flashcards"><?php foreach($cards as $index=>$card):?><article class="card flashcard"><span class="eyebrow">Card <?=$index+1?></span><h2><?=sanitize($card['front'])?></h2><p class="answer"><?=sanitize($card['back'])?></p></article><?php endforeach;?></section></main></body></html>

@@ -9,6 +9,7 @@
 # Uploaded PDF files
 /uploads/*
 !/uploads/.gitkeep
+!/uploads/.htaccess
 
 # Logs
 *.log
@@ -20,3 +21,7 @@ Thumbs.db
 # IDE settings
 .vscode/
 .idea/
+
+.env
+.env.*
+!.env.example

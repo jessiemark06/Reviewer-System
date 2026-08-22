@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "\.(pdf|doc|docx)$">
+    Require all denied
+</FilesMatch>

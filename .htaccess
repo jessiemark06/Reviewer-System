@@ -1,0 +1,27 @@
+Options -Indexes
+
+# Never serve environment files, Git data, or other dotfiles from the web root.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+RewriteEngine On
+# Browsers that automatically request favicon.ico receive the same Study
+# Partner SVG used by the pages that explicitly declare it.
+RewriteRule ^favicon\.ico$ assets/favicon.svg [L]
+
+# Always revalidate styles while this local application is being developed.
+<IfModule mod_headers.c>
+    # Clears stale Chrome cache entries created before these development rules
+    # existed. This application is running only on localhost/XAMPP.
+    <FilesMatch "\.php$">
+        Header always set Clear-Site-Data "\"cache\""
+        Header always add Link "</Reviewer/assets/favicon.svg>; rel=icon; type=image/svg+xml"
+    </FilesMatch>
+
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+</IfModule>

@@ -1,12 +1,12 @@
 (() => {
-  const file = document.querySelector('#pdf');
+  const file = document.querySelector('#document') || document.querySelector('#pdf');
   if (file) {
     file.addEventListener('change', () => {
       const selected = file.files[0];
       const label = document.querySelector('#file-name');
       if (!selected) return;
-      if (selected.size > 25 * 1024 * 1024 || (!selected.name.toLowerCase().endsWith('.pdf') && selected.type !== 'application/pdf')) {
-        alert('Please choose a PDF smaller than 25 MB.');
+      if (selected.size > 100 * 1024 * 1024 || !(/\.(pdf|doc|docx)$/i.test(selected.name))) {
+        alert('Please choose a PDF, DOC, or DOCX smaller than 100 MB.');
         file.value = '';
         label.textContent = 'Text-based PDFs only · maximum 25 MB';
         return;
