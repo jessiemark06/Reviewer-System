@@ -13,8 +13,8 @@ if (is_file($envFile)) {
         if ($key !== '' && getenv($key) === false) { putenv($key . '=' . trim($value, "\"'")); }
     }
 }
-define('MAX_PDF_SIZE', 10 * 1024 * 1024);
-define('MAX_AI_TEXT_LENGTH', 50000);
+define('MAX_PDF_SIZE', 25 * 1024 * 1024);
+define('MAX_AI_TEXT_LENGTH', 100000);
 define('UPLOAD_DIR', APP_ROOT . '/uploads');
 define('ALLOWED_PDF_MIMES', ['application/pdf', 'application/x-pdf']);
 define('GEMINI_API_KEY', getenv('GEMINI_API_KEY') ?: '');

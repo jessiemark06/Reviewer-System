@@ -2,9 +2,12 @@
 declare(strict_types=1);
 
 function generateQuestions(string $material, array $settings): string {
-    if (!function_exists('curl_init')) { throw new RuntimeException('AI generation is currently unavailable. Please try again later.'); }
-
     $prompt = buildExamPrompt(mb_substr($material, 0, MAX_AI_TEXT_LENGTH), $settings);
+    return generateAiContent($prompt);
+}
+
+function generateAiContent(string $prompt): string {
+    if (!function_exists('curl_init')) { throw new RuntimeException('AI generation is currently unavailable. Please try again later.'); }
     $providers = [
         'Gemini' => GEMINI_API_KEY === '' ? null : fn() => generateWithGemini($prompt),
         'Groq' => GROQ_API_KEY === '' ? null : fn() => generateWithChatCompletionsProvider('https://api.groq.com/openai/v1/chat/completions', GROQ_API_KEY, GROQ_MODEL, $prompt),
@@ -40,7 +43,7 @@ function generateWithGemini(string $prompt): string {
 }
 
 function generateWithChatCompletionsProvider(string $url, string $apiKey, string $model, string $prompt): string {
-    $payload = ['model' => $model, 'temperature' => 0.2, 'max_tokens' => 16384, 'response_format' => ['type' => 'json_object'], 'messages' => [['role' => 'system', 'content' => 'Return valid JSON only.'], ['role' => 'user', 'content' => $prompt]]];
+    $payload = ['model' => $model, 'temperature' => 0.2, 'max_tokens' => 16384, 'response_format' => ['type' => 'json_object'], 'messages' => [['role' => 'system', 'content' => 'Return valid json only.'], ['role' => 'user', 'content' => $prompt]]];
     $data = postJson($url, $payload, ['Authorization: Bearer ' . $apiKey]);
     $content = $data['choices'][0]['message']['content'] ?? null;
     if (!is_string($content)) { throw new RuntimeException('The provider returned an unusable response.'); }

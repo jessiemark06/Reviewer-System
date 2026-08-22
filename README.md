@@ -28,9 +28,9 @@ Keep `.env` private. It is ignored by Git and is read only by PHP; keys never re
 
 ## Workflow
 
-1. Upload a text-based PDF (PDF only, maximum 10 MB).
+1. Upload a text-based PDF (PDF only, maximum 25 MB).
 2. The server validates it, saves it with a random filename, and extracts text.
-3. At most the first 50,000 characters are used for generation.
+3. At most the first 100,000 characters are used for generation.
 4. The generated JSON is validated and held only in the PHP session.
 5. The user completes a one-question-at-a-time exam and gets an automatic score.
 

@@ -1,0 +1,53 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.actions .button {
+  width: 190px;
+  min-height: 49px;
+  padding: 12px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.actions .button.secondary {
+  background: var(--brand);
+  color: #fff;
+}
+.actions + .helper {
+  margin-top: 16px;
+   text-align: right;
+}
+.notes,
+.flashcards {
+  display: grid;
+  gap: 16px;
+}
+.notes h2,
+.flashcard h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.notes p {
+  margin: 8px 0 0;
+}
+.key-points {
+  margin: 12px 0 0;
+  padding-left: 20px;
+}
+.flashcard {
+  border-left: 5px solid var(--brand);
+}
+.flashcard .answer {
+  color: var(--brand);
+  font-weight: 700;
+  margin-top: 10px;
+}
+@media (max-width: 600px) {
+  .actions .button {
+    width: 100%;
+  }
+}
