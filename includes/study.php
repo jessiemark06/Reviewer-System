@@ -7,6 +7,10 @@ function generateNotes(string $material): string {
 }
 
 function validateNotes(string $json): array {
+    $json = trim($json);
+    if (preg_match('/^```(?:json)?\s*(.*?)\s*```$/is', $json, $matches)) {
+        $json = $matches[1];
+    }
     $data = json_decode($json, true);
     if (!is_array($data) || !is_string($data['title'] ?? null) || !is_string($data['summary'] ?? null) || !is_array($data['sections'] ?? null)) { throw new RuntimeException('Notes generation returned an invalid response.'); }
     $sections = [];

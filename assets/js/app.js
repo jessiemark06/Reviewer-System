@@ -1,8 +1,83 @@
 (() => {
   const file = document.querySelector('#pdf');
-  if (file) { file.addEventListener('change', () => { const f=file.files[0], label=document.querySelector('#file-name'); if (!f) return; if (f.size > 25*1024*1024 || (!f.name.toLowerCase().endsWith('.pdf') && f.type !== 'application/pdf')) { alert('Please choose a PDF smaller than 25 MB.'); file.value=''; label.textContent='Text-based PDFs only · maximum 25 MB'; return; } label.textContent=f.name; }); document.querySelector('#upload-form').addEventListener('submit', e => { if (!file.files.length) { e.preventDefault(); return; } const b=e.currentTarget.querySelector('button'); b.disabled=true; b.textContent='Generating…'; document.querySelector('#loading').hidden=false; }); }
-  const holder=document.querySelector('#questions-data'); if (!holder) return;
-  const questions=JSON.parse(holder.dataset.questions), form=document.querySelector('#exam-form'), panel=document.querySelector('#question-panel'); let current=0, answers={}; const esc=s=>String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
-  function render(){ current=Math.max(0,Math.min(current,questions.length-1)); const q=questions[current], saved=answers[current]||''; document.querySelector('#counter').textContent=`Question ${current+1} of ${questions.length}`; document.querySelector('#progress-bar').style.width=`${((current+1)/questions.length)*100}%`; let body=`<h1>${esc(q.question)}</h1>`; if(q.type==='identification') body+=`<input class="answer-input" name="answers[${current}]" value="${esc(saved)}" placeholder="Type your answer">`; else body+='<div class="choices">'+q.choices.map(c=>`<label><input type="radio" name="answers[${current}]" value="${esc(c)}" ${saved===c?'checked':''}> <span>${esc(c)}</span></label>`).join('')+'</div>'; panel.innerHTML=body; document.querySelector('#previous').disabled=current===0; document.querySelector('#next').hidden=current>=questions.length-1; document.querySelector('#submit').hidden=current!==questions.length-1; panel.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>answers[current]=el.value)); }
-  document.querySelector('#previous').onclick=()=>{if(current>0){current--;render();}}; document.querySelector('#next').onclick=()=>{if(current<questions.length-1){current++;render();}}; form.addEventListener('submit',e=>{if(!confirm('Submit your exam? You cannot change answers afterward.')) {e.preventDefault();return;} Object.entries(answers).forEach(([i,v])=>{const x=document.createElement('input');x.type='hidden';x.name=`answers[${i}]`;x.value=v;form.appendChild(x);}); document.querySelector('#submit').disabled=true;}); render();
+  if (file) {
+    file.addEventListener('change', () => {
+      const selected = file.files[0];
+      const label = document.querySelector('#file-name');
+      if (!selected) return;
+      if (selected.size > 25 * 1024 * 1024 || (!selected.name.toLowerCase().endsWith('.pdf') && selected.type !== 'application/pdf')) {
+        alert('Please choose a PDF smaller than 25 MB.');
+        file.value = '';
+        label.textContent = 'Text-based PDFs only · maximum 25 MB';
+        return;
+      }
+      label.textContent = selected.name;
+    });
+    const uploadForm = document.querySelector('#upload-form');
+    let clickedButton = null;
+    uploadForm.querySelectorAll('button[type="submit"]').forEach(button => {
+      button.addEventListener('click', () => { clickedButton = button; });
+    });
+    uploadForm.addEventListener('submit', event => {
+      if (!file.files.length) {
+        event.preventDefault();
+        return;
+      }
+      const button = clickedButton || event.submitter || event.currentTarget.querySelector('button');
+      const action = document.createElement('input');
+      action.type = 'hidden';
+      action.name = 'action';
+      action.value = button.value;
+      event.currentTarget.appendChild(action);
+      button.disabled = true;
+      button.textContent = 'Generating…';
+      document.querySelector('#loading').hidden = false;
+    });
+  }
+
+  const holder = document.querySelector('#questions-data');
+  if (!holder) return;
+  const questions = JSON.parse(holder.dataset.questions);
+  const form = document.querySelector('#exam-form');
+  const panel = document.querySelector('#question-panel');
+  let current = 0;
+  const answers = {};
+  const esc = value => String(value).replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
+
+  function render() {
+    current = Math.max(0, Math.min(current, questions.length - 1));
+    const question = questions[current];
+    const saved = answers[current] || '';
+    document.querySelector('#counter').textContent = `Question ${current + 1} of ${questions.length}`;
+    document.querySelector('#progress-bar').style.width = `${((current + 1) / questions.length) * 100}%`;
+    let body = `<h1>${esc(question.question)}</h1>`;
+    if (question.type === 'identification') {
+      body += `<input class="answer-input" name="answers[${current}]" value="${esc(saved)}" placeholder="Type your answer">`;
+    } else {
+      body += '<div class="choices">' + question.choices.map(choice => `<label><input type="radio" name="answers[${current}]" value="${esc(choice)}" ${saved === choice ? 'checked' : ''}> <span>${esc(choice)}</span></label>`).join('') + '</div>';
+    }
+    panel.innerHTML = body;
+    document.querySelector('#previous').disabled = current === 0;
+    document.querySelector('#next').hidden = current >= questions.length - 1;
+    document.querySelector('#submit').hidden = current !== questions.length - 1;
+    panel.querySelectorAll('input').forEach(input => input.addEventListener('input', () => { answers[current] = input.value; }));
+  }
+
+  document.querySelector('#previous').onclick = () => { if (current > 0) { current--; render(); } };
+  document.querySelector('#next').onclick = () => { if (current < questions.length - 1) { current++; render(); } };
+  form.addEventListener('submit', event => {
+    if (!confirm('Submit your exam? You cannot change answers afterward.')) {
+      event.preventDefault();
+      return;
+    }
+    Object.entries(answers).forEach(([index, answer]) => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = `answers[${index}]`;
+      input.value = answer;
+      form.appendChild(input);
+    });
+    document.querySelector('#submit').disabled = true;
+  });
+  render();
 })();

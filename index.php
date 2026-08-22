@@ -52,7 +52,7 @@ $flash = getFlashMessage();
             </form>
         </section>
     </main>
-    <script src="assets/js/app.js"></script>
+    <script src="assets/js/app.js?v=button-state-2"></script>
 </body>
 
 </html>
